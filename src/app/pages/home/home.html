@@ -1,0 +1,374 @@
+<app-navbar></app-navbar>
+
+<div class="container-fluid">
+  <div class="row min-vh-100">
+    <!-- Main Content -->
+    <div class="col-12 p-4 bg-light">
+      <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+          <!-- Collapsible Info Section -->
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 p-0">
+              <button class="btn btn-link w-100 text-start text-decoration-none collapsed p-3" type="button" data-bs-toggle="collapse" data-bs-target="#infoCollapse" aria-expanded="false" aria-controls="infoCollapse">
+                <div class="d-flex justify-content-between align-items-center">
+                  <h5 class="mb-0 text-secondary d-flex align-items-center">
+                    <img src="assets/gato.png" alt="Mr. Gato" class="info-icon me-2">
+                    Sobre este sitio (léeme)
+                  </h5>
+                  <i class="bi bi-chevron-down transition-icon"></i>
+                </div>
+              </button>
+            </div>
+            <div class="collapse" id="infoCollapse">
+              <div class="card-body p-4 bg-light">
+                <p class="mb-3">
+                  <strong>¡Saludos de Mr. Gato!</strong> (you know who i am), en fin desarrollé este sitio, el objetivo no es comunicarnos como tal, es más bien una especie de diario digital, mi diario, mi vivir y sentir día a día, la versión digital de las cartas, porque hacertelas llegar no imaginé que sería tan complicado, el contenido está supervisado por Miss. Capibara así que todo lo que se postee aquí de mi parte es auténtico, sé que las cosas en tu manada para conmigo no son las mejores, una disculpa por eso, así que créeme cuando te digo que todo lo que hago en el día, cada acción y cada pensar, Miss. Capibara me supervisará, solo quiero que confíes en mí, que es cierto que no debemos hablar, pero no por eso tampoco debemos suprimir o matar el sentir, no podemos solo fingir demencia y hacer como si fuéramos de piedra.
+                </p>
+                <p class="mb-3">
+                  De alguna manera quiero que sepas de mí, por ello programé este sitio, no tienes que instalar nada, no es ninguna red conocida, solo es un pequeño sitio creado por mí con el único propósito de hacerte saber que, la promesa que te hice de reparar las cosas, es por la que peleo todos los días, y la oportunidad que me diste de hacerlo, estoy aprovechando cada fragmento de ella.
+                </p>
+                <p class="mb-3">
+                  Por cierto, todos podemos escribir, pero tampoco te pido que lo hagas, no es necesario, solo quiero hacerte saber que así pasen los días, mi objetivo eres tú, y sí la prioridad A ambos sabemos cual es, y por ella he estado trabajando desde el día 1, pero para contigo, tu eres el futuro por el que estoy dispuesto a todo.
+                </p>
+                <p class="mb-3">
+                  Espero te guste este sitio, solo pues guarda el link en favoritos, en un block de notas o donde creas y sepas que es seguro.
+                </p>
+                <p class="mb-2">
+                  <strong>Recomendaciones para el uso de este sitio:</strong>
+                </p>
+                <ol class="mb-0">
+                  <li class="mb-2">Actualizo por las noches así que de preferencia solo lee el contenido por las noches y quita la pestaña o bórralo de tu celular.</li>
+                  <li class="mb-2">Puedes o no compartir una entrada pero como te dije desde un inicio, no es necesario, es más para que sepas mi proceso.</li>
+                  <li>Mantén la confidencialidad de todos aquí, además de no mencionar nombres en específico de absolutamente nadie.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <!-- Post Creation Panel -->
+          <div class="card shadow-lg border-0 mb-5 post-creation-card">
+            <div class="card-header bg-gradient-primary text-white py-3">
+              <h4 class="mb-0">
+                <i class="bi bi-pencil-square me-2"></i>
+                Crear Nueva Entrada
+              </h4>
+            </div>
+            <div class="card-body p-4">
+              <form [formGroup]="postForm" (ngSubmit)="onSubmit()">
+                <!-- Author Selection -->
+                <div class="mb-4">
+                  <label class="form-label fw-bold text-secondary">
+                    <i class="bi bi-person-circle me-2"></i>
+                    Autor de la entrada <span class="text-danger">*</span>
+                  </label>
+                  <select class="form-select form-select-lg shadow-sm" formControlName="editor"
+                    [class.is-invalid]="postForm.get('editor')?.invalid && postForm.get('editor')?.touched"
+                    [disabled]="isLoadingEditors">
+                    <option value="" selected disabled>
+                      <span *ngIf="isLoadingEditors">Cargando autores...</span>
+                      <span *ngIf="!isLoadingEditors">Seleccione un autor...</span>
+                    </option>
+                    <option *ngFor="let editor of editors" [value]="getEditorFullName(editor)">
+                      {{ getEditorFullName(editor) }}
+                    </option>
+                  </select>
+                  <div class="text-muted small mt-1" *ngIf="isLoadingEditors">
+                    <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                    Cargando lista de autores...
+                  </div>
+                  <div class="invalid-feedback" *ngIf="postForm.get('editor')?.invalid && postForm.get('editor')?.touched">
+                    El autor es obligatorio
+                  </div>
+                </div>
+
+                <!-- Subject -->
+                <div class="mb-4">
+                  <label class="form-label fw-bold text-secondary">
+                    <i class="bi bi-tag me-2"></i>
+                    Asunto <span class="text-danger">*</span>
+                  </label>
+                  <input type="text" class="form-control form-control-lg shadow-sm" 
+                    formControlName="subject"
+                    placeholder="Escriba el asunto de la entrada..."
+                    [class.is-invalid]="postForm.get('subject')?.invalid && postForm.get('subject')?.touched">
+                  <div class="invalid-feedback" *ngIf="postForm.get('subject')?.invalid && postForm.get('subject')?.touched">
+                    El asunto es obligatorio
+                  </div>
+                </div>
+
+                <!-- Content -->
+                <div class="mb-4">
+                  <label class="form-label fw-bold text-secondary">
+                    <i class="bi bi-textarea-t me-2"></i>
+                    Contenido de la entrada <span class="text-danger">*</span>
+                  </label>
+                  <textarea class="form-control shadow-sm" rows="6" 
+                    formControlName="content"
+                    placeholder="Escriba el contenido de su entrada aquí..."
+                    [class.is-invalid]="postForm.get('content')?.invalid && postForm.get('content')?.touched"></textarea>
+                  <div class="invalid-feedback" *ngIf="postForm.get('content')?.invalid && postForm.get('content')?.touched">
+                    El contenido es obligatorio
+                  </div>
+                </div>
+
+                <!-- File Upload -->
+                <div class="mb-4">
+                  <label class="form-label fw-bold text-secondary">
+                    <i class="bi bi-paperclip me-2"></i>
+                    Archivo adjunto (opcional)
+                  </label>
+                  <div class="file-upload-wrapper">
+                    <input type="file" class="form-control shadow-sm" id="fileInput" 
+                      (change)="onFileSelected($event)" #fileInput>
+                    <div class="file-preview mt-2" *ngIf="selectedFileName">
+                      <div class="alert alert-info d-flex justify-content-between align-items-center">
+                        <span>
+                          <i class="bi bi-file-earmark me-2"></i>
+                          {{ selectedFileName }}
+                        </span>
+                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeFile(); fileInput.value=''">
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="d-flex justify-content-end gap-2">
+                  <button type="button" class="btn btn-outline-secondary btn-lg px-4" (click)="onCancel()" [disabled]="isSubmitting">
+                    <i class="bi bi-eraser me-2"></i>
+                    Limpiar
+                  </button>
+                  <button type="submit" class="btn btn-primary btn-lg px-4 shadow" [disabled]="postForm.invalid || isSubmitting">
+                    <span *ngIf="!isSubmitting">
+                      <i class="bi bi-send me-2"></i>
+                      Publicar Entrada
+                    </span>
+                    <span *ngIf="isSubmitting">
+                      <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                      Publicando...
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Timeline Section -->
+          <div class="timeline-header mb-4">
+            <h3 class="text-center fw-bold text-dark">
+              <i class="bi bi-clock-history me-2"></i>
+              Línea de Tiempo
+            </h3>
+            <p class="text-center text-muted">Historial de entradas publicadas</p>
+            
+            <!-- Filtros -->
+            <div class="d-flex justify-content-center gap-2 flex-wrap mt-3">
+              <button class="btn btn-sm" 
+                [class.btn-primary]="selectedFilter === 'Todos'" 
+                [class.btn-outline-secondary]="selectedFilter !== 'Todos'"
+                (click)="setFilter('Todos')">
+                <i class="bi bi-list-ul me-1"></i>
+                Todos
+              </button>
+              <button class="btn btn-sm" *ngFor="let editor of uniqueEditors"
+                [class.btn-primary]="selectedFilter === editor" 
+                [class.btn-outline-secondary]="selectedFilter !== editor"
+                (click)="setFilter(editor)">
+                <img *ngIf="getEditorImage(editor)" 
+                  [src]="getEditorImage(editor)" 
+                  [alt]="editor"
+                  style="width: 20px; height: 20px; margin-right: 4px; border-radius: 50%;">
+                {{ editor }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Timeline -->
+          <div class="timeline">
+            <!-- Timeline Items from API -->
+            <div class="timeline-item" *ngFor="let post of filteredPosts">
+              <div class="timeline-marker" [ngClass]="'timeline-marker-' + getEditorColor(post.editor)">
+                <img *ngIf="getEditorImage(post.editor)" 
+                  [src]="getEditorImage(post.editor)" 
+                  [alt]="post.editor"
+                  class="editor-avatar">
+                <i *ngIf="!getEditorImage(post.editor)" class="bi bi-person-fill"></i>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-card">
+                  <div class="timeline-card-header">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div>
+                        <h5 class="mb-1 fw-bold" [ngClass]="'text-' + getEditorColor(post.editor)">{{ post.editor }}</h5>
+                        <p class="mb-0 text-muted small">
+                          <i class="bi bi-calendar3 me-1"></i>
+                          {{ formatDate(post.created_at) }}
+                        </p>
+                      </div>
+                      <span class="badge" [ngClass]="'bg-' + getEditorColor(post.editor)">{{ getEditorInitials(post.editor) }}</span>
+                    </div>
+                  </div>
+                  <div class="timeline-card-body">
+                    <h6 class="timeline-subject">{{ post.subject }}</h6>
+                    <p class="timeline-text timeline-text-preview">{{ getTruncatedContent(post.content) }}</p>
+                    <div class="d-flex gap-2 flex-wrap mt-3">
+                      <button class="btn btn-sm btn-primary" (click)="openDetailModal(post)">
+                        <i class="bi bi-eye me-2"></i>
+                        Ver Todo
+                      </button>
+                      <button *ngIf="post.file && post.file !== '' && post.file !== 'null'" 
+                        class="btn btn-sm btn-outline-primary" 
+                        (click)="downloadFile(post.file, post.subject + '_archivo')">
+                        <i class="bi bi-download me-2"></i>
+                        Descargar archivo
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div *ngIf="isLoading" class="text-center my-4">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+              </div>
+              <p class="text-muted mt-2">Cargando más entradas...</p>
+            </div>
+
+            <!-- No more posts message -->
+            <div *ngIf="!hasMorePages && posts.length > 0" class="text-center my-4">
+              <p class="text-muted">
+                <i class="bi bi-check-circle me-2"></i>
+                No hay más entradas para mostrar
+              </p>
+            </div>
+
+            <!-- Empty state -->
+            <div *ngIf="posts.length === 0 && !isLoading" class="text-center my-5">
+              <i class="bi bi-inbox" style="font-size: 4rem; color: #9ca3af;"></i>
+              <h5 class="mt-3 text-muted">No hay entradas todavía</h5>
+              <p class="text-muted">Sé el primero en crear una entrada</p>
+            </div>
+
+            <!-- Timeline End -->
+            <div class="timeline-end" *ngIf="posts.length > 0">
+              <div class="timeline-end-marker">
+                <i class="bi bi-flag-fill"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Alert Container -->
+<div class="alert-container">
+  <div *ngFor="let alert of alerts" 
+    class="alert custom-alert" 
+    [ngClass]="{
+      'alert-success': alert.type === 'success',
+      'alert-danger': alert.type === 'error',
+      'show': alert.show
+    }"
+    role="alert">
+    <div class="d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center">
+        <i class="bi me-2" [ngClass]="{
+          'bi-check-circle-fill': alert.type === 'success',
+          'bi-x-circle-fill': alert.type === 'error'
+        }"></i>
+        <span>{{ alert.message }}</span>
+      </div>
+      <button type="button" class="btn-close btn-close-white" (click)="hideAlert(alert.id)"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="detail-modal-overlay" *ngIf="showDetailModal" (click)="closeDetailModal()">
+  <div class="detail-modal" (click)="$event.stopPropagation()" *ngIf="selectedPost">
+    <!-- Modal Header -->
+    <div class="detail-modal-header">
+      <div class="d-flex align-items-center gap-3">
+        <div class="detail-modal-avatar" [ngClass]="'timeline-marker-' + getEditorColor(selectedPost.editor)">
+          <img *ngIf="getEditorImage(selectedPost.editor)" 
+            [src]="getEditorImage(selectedPost.editor)" 
+            [alt]="selectedPost.editor"
+            class="editor-avatar-large">
+          <i *ngIf="!getEditorImage(selectedPost.editor)" class="bi bi-person-fill"></i>
+        </div>
+        <div>
+          <h3 class="mb-1" [ngClass]="'text-' + getEditorColor(selectedPost.editor)">{{ selectedPost.editor }}</h3>
+          <p class="mb-0 text-muted">
+            <i class="bi bi-calendar3 me-2"></i>
+            {{ formatDate(selectedPost.created_at) }}
+          </p>
+        </div>
+      </div>
+      <button type="button" class="btn-close btn-close-lg" (click)="closeDetailModal()"></button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="detail-modal-body">
+      <div class="detail-section">
+        <h4 class="detail-label">
+          <i class="bi bi-tag-fill me-2"></i>
+          Asunto
+        </h4>
+        <h5 class="detail-subject">{{ selectedPost.subject }}</h5>
+      </div>
+
+      <div class="detail-section">
+        <h4 class="detail-label">
+          <i class="bi bi-textarea-t me-2"></i>
+          Contenido
+        </h4>
+        <div class="detail-content">
+          {{ selectedPost.content }}
+        </div>
+      </div>
+
+      <div class="detail-section" *ngIf="selectedPost.file && selectedPost.file !== '' && selectedPost.file !== 'null'">
+        <h4 class="detail-label">
+          <i class="bi bi-paperclip me-2"></i>
+          Archivo Adjunto
+        </h4>
+        <button class="btn btn-primary btn-lg" (click)="downloadFile(selectedPost.file, selectedPost.subject + '_archivo')">
+          <i class="bi bi-download me-2"></i>
+          Descargar Archivo Adjunto
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="detail-modal-footer">
+      <button class="btn btn-secondary btn-lg px-5" (click)="closeDetailModal()">
+        <i class="bi bi-x-circle me-2"></i>
+        Cerrar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Botón Flotante Volver Arriba -->
+<button 
+  class="scroll-top-btn" 
+  [class.show]="showScrollTopButton" 
+  (click)="scrollToTop()"
+  aria-label="Volver al inicio">
+  <i class="bi bi-arrow-up-circle-fill"></i>
+</button>
+
+<!-- Botón Flotante Volver Arriba -->
+<button 
+  class="scroll-top-btn" 
+  [class.show]="showScrollTopButton" 
+  (click)="scrollToTop()"
+  aria-label="Volver al inicio">
+  <i class="bi bi-arrow-up-circle-fill"></i>
+</button>
